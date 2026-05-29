@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinScan AI - Salary Growth Projection</title>
+
+  <!-- TABLER ICONS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+  <!-- CHART.JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- GOOGLE FONT -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <style>
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --bg: #09090b;
+      --bg2: #0f0f12;
+      --bg3: #141418;
+      --bg4: #1a1a20;
+      --border: rgba(255,255,255,0.06);
+      --border2: rgba(255,255,255,0.12);
+
+      --violet: #7c3aed;
+      --violet2: #8b5cf6;
+
+      --green: #10b981;
+      --red: #ef4444;
+
+      --text1: #fafafa;
+      --text2: rgba(250,250,250,0.7);
+      --text3: rgba(250,250,250,0.45);
+
+      --r: 18px;
+      --r2: 12px;
+      --pill: 999px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text1);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      width: 240px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      min-height: 100vh;
+      position: fixed;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .sidebar-logo-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #c4b5fd;
+    }
+
+    .sidebar-logo h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sidebar-section-label {
+      color: var(--text3);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 10px;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text2);
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s ease;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    nav a:hover {
+      background: var(--bg4);
+      color: white;
+    }
+
+    nav a.active {
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.25);
+      color: #c4b5fd;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    .ai-open-btn {
+      margin-top: auto;
+      border: none;
+      background: linear-gradient(
+        135deg,
+        var(--violet),
+        var(--violet2)
+      );
+      color: white;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.2s ease;
+    }
+
+    .ai-open-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(124,58,237,0.3);
+    }
+
+    /* MAIN */
+
+    .main-content {
+      margin-left: 240px;
+      width: calc(100% - 240px);
+      padding: 34px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      gap: 20px;
+    }
+
+    .topbar-left h1 {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .topbar-left p {
+      color: var(--text2);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .topbar-badge {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: var(--pill);
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      margin-bottom: 22px;
+    }
+
+    /* FORM */
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 14px;
+      color: white;
+      font-size: 14px;
+      outline: none;
+      transition: 0.15s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: rgba(124,58,237,0.5);
+      box-shadow: 0 0 0 4px rgba(124,58,237,0.12);
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: #8b5cf6;
+    }
+
+    .slider-value {
+      color: #c4b5fd;
+      font-weight: 700;
+    }
+
+    /* METRICS */
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px;
+      transition: 0.2s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(124,58,237,0.3);
+    }
+
+    .metric-label {
+      color: var(--text2);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-value {
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .metric-sub {
+      color: var(--text3);
+      font-size: 12px;
+    }
+
+    /* CHART */
+
+    .chart-container {
+      height: 420px;
+    }
+
+    /* INSIGHTS */
+
+    .insights-panel {
+      margin-top: 20px;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .insight-item {
+      background: var(--bg4);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .insight-item h4 {
+      margin-bottom: 10px;
+      color: #c4b5fd;
+    }
+
+    .insight-item p {
+      color: var(--text2);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* TABLE */
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text3);
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: .06em;
+    }
+
+    td {
+      padding: 16px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text2);
+      font-size: 13px;
+    }
+
+    tr:hover {
+      background: var(--bg4);
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 1200px) {
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media(max-width: 760px) {
+
+      .sidebar {
+        width: 82px;
+      }
+
+      .sidebar-logo h1,
+      .sidebar-section-label,
+      nav a span,
+      .ai-open-btn span {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 82px;
+        width: calc(100% - 82px);
+        padding: 20px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .insights-grid {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <i class="ti ti-chart-line"></i>
+      </div>
+      <h1>FinScan AI</h1>
+    </div>
+
+    <span class="sidebar-section-label">Main</span>
+
+    <nav>
+
+      <a href="#">
+        <i class="ti ti-layout-dashboard nav-icon"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="#">
+        <i class="ti ti-chart-bar nav-icon"></i>
+        <span>Analytics</span>
+      </a>
+
+      <a href="#" class="active">
+        <i class="ti ti-briefcase nav-icon"></i>
+        <span>Salary Compare</span>
+      </a>
+
+      <a href="#">
+        <i class="ti ti-pig-money nav-icon"></i>
+        <span>Emergency Savings</span>
+      </a>
+
+      <a href="#">
+        <i class="ti ti-robot nav-icon"></i>
+        <span>AI Coach</span>
+      </a>
+
+      <a href="#">
+        <i class="ti ti-file-import nav-icon"></i>
+        <span>Import Data</span>
+      </a>
+
+      <a href="#">
+        <i class="ti ti-sparkles nav-icon"></i>
+        <span>Services</span>
+      </a>
+
+    </nav>
+
+    <button class="ai-open-btn" id="aiCoachBtn">
+      <i class="ti ti-sparkles"></i>
+      <span>Open AI Coach</span>
+    </button>
+
+  </aside>
+
+  <!-- MAIN -->
+
+  <main class="main-content">
+
+    <div class="topbar">
+
+      <div class="topbar-left">
+        <h1>Salary Growth Projection</h1>
+        <p>
+          AI-powered compensation forecasting with career growth analytics,
+          promotions, and industry-adjusted salary trajectories.
+        </p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-badge">
+          <i class="ti ti-chart-line"></i>
+          Live Career Forecast
+        </div>
+      </div>
+
+    </div>
+
+    <div class="main-grid">
+
+      <!-- LEFT PANEL -->
+
+      <div class="panel">
+
+        <h2>Your Profile</h2>
+
+        <div class="form-group">
+          <label>Current Salary</label>
+          <input
+            type="number"
+            id="salaryInput"
+            value="128000"
+            min="30000"
+            max="1000000"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Career Level</label>
+
+          <select id="levelSelect">
+
+            <option>Junior</option>
+            <option>Mid</option>
+            <option selected>Senior</option>
+            <option>Lead</option>
+            <option>Executive</option>
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            Years of Experience
+            <span class="slider-value" id="experienceValue">5</span>
+          </label>
+
+          <input
+            type="range"
+            id="experienceSlider"
+            min="0"
+            max="25"
+            value="5"
+          >
+        </div>
+
+        <div class="form-group">
+
+          <label>Industry</label>
+
+          <select id="industrySelect">
+
+            <option>Software Engineering</option>
+            <option>Artificial Intelligence</option>
+            <option>Cybersecurity</option>
+            <option>Finance</option>
+            <option>Healthcare</option>
+            <option>Marketing</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT CONTENT -->
+
+      <div>
+
+        <!-- METRICS -->
+
+        <div class="metrics-grid">
+
+          <div class="metric-card">
+
+            <div class="metric-label">
+              <i class="ti ti-currency-dollar"></i>
+              Projected Salary
+            </div>
+
+            <div class="metric-value" id="projectedSalary">
+              $305k
+            </div>
+
+            <div class="metric-sub" id="projectedAge">
+              after 10 years
+            </div>
+
+          </div>
+
+          <div class="metric-card">
+
+            <div class="metric-label">
+              <i class="ti ti-trending-up"></i>
+              Total Growth
+            </div>
+
+            <div class="metric-value" id="growthAmount">
+              +$177k
+            </div>
+
+            <div class="metric-sub" id="growthPercent">
+              138% increase
+            </div>
+
+          </div>
+
+          <div class="metric-card">
+
+            <div class="metric-label">
+              <i class="ti ti-building-skyscraper"></i>
+              Estimated Net Worth
+            </div>
+
+            <div class="metric-value" id="netWorth">
+              $1.2M
+            </div>
+
+            <div class="metric-sub">
+              projected by retirement
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CHART -->
+
+        <div class="panel">
+
+          <h2>Salary Trajectory</h2>
+
+          <div class="chart-container">
+            <canvas id="trajectoryChart"></canvas>
+          </div>
+
+        </div>
+
+        <!-- INSIGHTS -->
+
+        <div class="panel insights-panel">
+
+          <h2>AI Career Insights</h2>
+
+          <div class="insights-grid">
+
+            <div class="insight-item">
+              <h4>Promotion Velocity</h4>
+              <p id="promotionInsight">
+                Senior professionals in Software Engineering typically receive major compensation jumps every 2-3 years.
+              </p>
+            </div>
+
+            <div class="insight-item">
+              <h4>Market Position</h4>
+              <p id="marketInsight">
+                Your current compensation trajectory places you above average growth potential.
+              </p>
+            </div>
+
+            <div class="insight-item">
+              <h4>AI Recommendation</h4>
+              <p id="aiInsight">
+                Focus on leadership and high-value technical specialization to maximize future compensation.
+              </p>
+            </div>
+
+            <div class="insight-item">
+              <h4>Financial Projection</h4>
+              <p id="financeInsight">
+                With consistent investing, long-term wealth growth could accelerate substantially.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- TABLE -->
+
+        <div class="panel">
+
+          <h2>Yearly Projection Breakdown</h2>
+
+          <div class="table-container">
+
+            <table>
+
+              <thead>
+
+                <tr>
+                  <th>Year</th>
+                  <th>Projected Salary</th>
+                  <th>Growth</th>
+                  <th>Promotion Chance</th>
+                </tr>
+
+              </thead>
+
+              <tbody id="projectionTable">
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    // ELEMENTS
+
+    const salaryInput = document.getElementById('salaryInput');
+    const levelSelect = document.getElementById('levelSelect');
+    const experienceSlider = document.getElementById('experienceSlider');
+    const experienceValue = document.getElementById('experienceValue');
+    const industrySelect = document.getElementById('industrySelect');
+
+    const projectedSalary = document.getElementById('projectedSalary');
+    const projectedAge = document.getElementById('projectedAge');
+    const growthAmount = document.getElementById('growthAmount');
+    const growthPercent = document.getElementById('growthPercent');
+    const netWorth = document.getElementById('netWorth');
+
+    const projectionTable = document.getElementById('projectionTable');
+
+    // INDUSTRY MULTIPLIERS
+
+    const industryGrowth = {
+
+      "Software Engineering": 1.11,
+      "Artificial Intelligence": 1.16,
+      "Cybersecurity": 1.13,
+      "Finance": 1.09,
+      "Healthcare": 1.07,
+      "Marketing": 1.06
+
+    };
+
+    // LEVEL MULTIPLIERS
+
+    const levelGrowth = {
+
+      Junior: 1.05,
+      Mid: 1.08,
+      Senior: 1.11,
+      Lead: 1.14,
+      Executive: 1.18
+
+    };
+
+    // CHART
+
+    const chartCtx = document
+      .getElementById('trajectoryChart')
+      .getContext('2d');
+
+    const trajectoryChart = new Chart(chartCtx, {
+
+      type: 'line',
+
+      data: {
+
+        labels: [],
+
+        datasets: [{
+
+          label: 'Projected Salary',
+
+          data: [],
+
+          borderColor: '#8b5cf6',
+
+          backgroundColor: 'rgba(139,92,246,0.15)',
+
+          fill: true,
+
+          tension: 0.35,
+
+          borderWidth: 3,
+
+          pointRadius: 4,
+
+          pointBackgroundColor: '#8b5cf6'
+
+        }]
+
+      },
+
+      options: {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+
+          legend: {
+
+            labels: {
+
+              color: '#fff'
+
+            }
+
+          },
+
+          tooltip: {
+
+            callbacks: {
+
+              label: function(context) {
+
+                return '$' +
+                  context.raw.toLocaleString();
+
+              }
+
+            }
+
+          }
+
+        },
+
+        scales: {
+
+          x: {
+
+            ticks: {
+
+              color: '#aaa'
+
+            },
+
+            grid: {
+
+              color: 'rgba(255,255,255,0.05)'
+
+            }
+
+          },
+
+          y: {
+
+            ticks: {
+
+              color: '#aaa',
+
+              callback: function(value) {
+
+                return '$' +
+                  (value / 1000).toFixed(0) + 'k';
+
+              }
+
+            },
+
+            grid: {
+
+              color: 'rgba(255,255,255,0.05)'
+
+            }
+
+          }
+
+        }
+
+      }
+
+    });
+
+    // HELPERS
+
+    function formatMoney(value) {
+
+      if (value >= 1000000) {
+
+        return '$' +
+          (value / 1000000).toFixed(1) + 'M';
+
+      }
+
+      return '$' +
+        Math.round(value / 1000) + 'k';
+
+    }
+
+    // MAIN CALCULATION
+
+    function updateProjection() {
+
+      const baseSalary =
+        parseFloat(salaryInput.value) || 0;
+
+      const experience =
+        parseInt(experienceSlider.value);
+
+      const level =
+        levelSelect.value;
+
+      const industry =
+        industrySelect.value;
+
+      experienceValue.textContent =
+        experience;
+
+      const levelMultiplier =
+        levelGrowth[level];
+
+      const industryMultiplier =
+        industryGrowth[industry];
+
+      const totalGrowthRate =
+        (levelMultiplier + industryMultiplier) / 2;
+
+      let currentSalary = baseSalary;
+
+      let salaryData = [];
+      let labels = [];
+
+      projectionTable.innerHTML = '';
+
+      const currentYear =
+        new Date().getFullYear();
+
+      for (let i = 0; i < 10; i++) {
+
+        if (i !== 0 && i % 3 === 0) {
+
+          currentSalary *= 1.12;
+
+        }
+
+        currentSalary *= totalGrowthRate;
+
+        currentSalary *= (
+          1 + experience * 0.002
+        );
+
+        const roundedSalary =
+          Math.round(currentSalary);
+
+        salaryData.push(roundedSalary);
+
+        labels.push(currentYear + i);
+
+        // TABLE ROW
+
+        const growth =
+          (((roundedSalary - baseSalary)
+            / baseSalary) * 100).toFixed(1);
+
+        const promoChance =
+          Math.min(95,
+            30 + (experience * 2) + (i * 4)
+          );
+
+        const row = document.createElement('tr');
+
+        row.innerHTML = `
+          <td>${currentYear + i}</td>
+          <td>${formatMoney(roundedSalary)}</td>
+          <td>+${growth}%</td>
+          <td>${promoChance}%</td>
+        `;
+
+        projectionTable.appendChild(row);
+
+      }
+
+      // UPDATE CHART
+
+      trajectoryChart.data.labels =
+        labels;
+
+      trajectoryChart.data.datasets[0].data =
+        salaryData;
+
+      trajectoryChart.update();
+
+      // METRICS
+
+      const finalSalary =
+        salaryData[salaryData.length - 1];
+
+      const totalGrowth =
+        finalSalary - baseSalary;
+
+      const percentGrowth =
+        ((totalGrowth / baseSalary) * 100)
+        .toFixed(1);
+
+      projectedSalary.textContent =
+        formatMoney(finalSalary);
+
+      projectedAge.textContent =
+        '10-year projection';
+
+      growthAmount.textContent =
+        '+' + formatMoney(totalGrowth);
+
+      growthPercent.textContent =
+        percentGrowth + '% increase';
+
+      // ESTIMATED NET WORTH
+
+      const estimatedNetWorth =
+        finalSalary * 4.2;
+
+      netWorth.textContent =
+        formatMoney(estimatedNetWorth);
+
+      // INSIGHTS
+
+      document.getElementById(
+        'promotionInsight'
+      ).textContent =
+        `${level} professionals in ${industry} typically experience accelerated compensation growth after leadership progression and specialization.`;
+
+      document.getElementById(
+        'marketInsight'
+      ).textContent =
+        `Current compensation trajectory suggests above-average long-term earnings potential in ${industry}.`;
+
+      document.getElementById(
+        'aiInsight'
+      ).textContent =
+        `Focus on networking, leadership skills, and advanced certifications to maximize future salary growth.`;
+
+      document.getElementById(
+        'financeInsight'
+      ).textContent =
+        `If 20% of annual income is consistently invested, projected long-term wealth growth could exceed traditional benchmarks.`;
+
+    }
+
+    // EVENTS
+
+    salaryInput.addEventListener(
+      'input',
+      updateProjection
+    );
+
+    levelSelect.addEventListener(
+      'change',
+      updateProjection
+    );
+
+    experienceSlider.addEventListener(
+      'input',
+      updateProjection
+    );
+
+    industrySelect.addEventListener(
+      'change',
+      updateProjection
+    );
+
+    // AI BUTTON
+
+    document
+      .getElementById('aiCoachBtn')
+      .addEventListener('click', () => {
+
+        const salary =
+          salaryInput.value;
+
+        const level =
+          levelSelect.value;
+
+        const industry =
+          industrySelect.value;
+
+        const exp =
+          experienceSlider.value;
+
+        alert(
+
+          `FinScan AI Career Coach\n\n` +
+
+          `Current Salary: $${salary}\n` +
+
+          `Career Level: ${level}\n` +
+
+          `Industry: ${industry}\n` +
+
+          `Experience: ${exp} years\n\n` +
+
+          `AI Recommendation:\n` +
+
+          `You are positioned for strong long-term compensation growth. Focus on leadership, strategic networking, and high-demand technical expertise to maximize earning potential.`
+
+        );
+
+      });
+
+    // INITIALIZE
+
+    updateProjection();
+
+  </script>
+
+</body>
+</html>
